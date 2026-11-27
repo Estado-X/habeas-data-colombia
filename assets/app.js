@@ -51,6 +51,10 @@
     });
     var paso = valor('paso');
     $$('[data-para-paso]').forEach(function (n) { n.hidden = n.getAttribute('data-para-paso') !== paso; });
+    $$('[data-solo-cobranza]').forEach(function (n) { n.hidden = carta !== 'cobranza'; });
+    // Teclado numérico solo para la cédula de ciudadanía
+    var doc = $('#documento');
+    if (texto('tipoDoc') === 'cédula de ciudadanía') doc.setAttribute('inputmode', 'numeric'); else doc.removeAttribute('inputmode');
     $$('[data-solo-noresponden]').forEach(function (n) { n.hidden = paso !== 'noresponden' || carta === 'cobranza'; });
     $('#l-fecha').textContent = tipo === 'queja' ? 'Fecha de la queja' : 'Fecha en que la envías';
     $$('.opcion').forEach(function (o) { o.classList.toggle('activa', o.querySelector('input').checked); });
@@ -145,7 +149,8 @@
     } else {
       var limite = P.sumarHabiles(envio, t.dias);
       var conProrroga = P.sumarHabiles(limite, t.prorroga);
-      plazo('Deben responderte a más tardar el', P.conDia(limite), t.dias + ' días hábiles · ' + t.norma + '.', 'Si avisan una demora, máximo ' + P.corta(conProrroga) + ' (' + t.prorroga + ' días hábiles más).');
+      plazo('Deben responderte a más tardar el', P.conDia(limite), t.dias + ' días hábiles · ' + t.norma + '.', 'Si avisan una demora, máximo ' + P.corta(conProrroga) + ' (' + t.prorroga + ' días hábiles más).' +
+        (actual.tipo === 'consulta' ? ' La ley cuenta los 10 días «a partir de la fecha de recibo»: la empresa podría tomar un día menos.' : ''));
       $('#barra-fecha').textContent = cortaConDia(limite);
       var pasos = [['Envías la carta', P.corta(envio)]];
       if (actual.tipo === 'reclamo') pasos.push(['Deben marcar «reclamo en trámite»', 'a más tardar ' + P.corta(P.sumarHabiles(envio, 2))]);
@@ -167,7 +172,7 @@
     var q = {
       carta: texto('cartaEnviada'), fechaEnvio: leerFecha('fechaEnvio', null), paso: valor('paso'),
       fechaRespuesta: leerFecha('fechaRespuesta', null), detalle: texto('detalle'),
-      avisaronDemora: marcado('avisaronDemora') && valor('paso') === 'noresponden', vigilada: marcado('vigilada')
+      avisaronDemora: marcado('avisaronDemora') && valor('paso') === 'noresponden', vigilada: marcado('vigilada') && texto('cartaEnviada') === 'cobranza'
     };
     actual = Q.generar(q, d, ciudadFecha, hoy());
     $('#t-carta-txt').textContent = 'Tu queja';
@@ -259,6 +264,8 @@
   }
 
   /* Directorio abierto (datos/empresas.csv). Si no carga, la página sigue funcionando. */
+  function seguro(url) { return /^https:\/\//i.test(url || '') ? url : ''; }
+
   var directorio = [];
   function cargarDirectorio() {
     var tb = $('#tabla-directorio tbody');
@@ -274,14 +281,17 @@
         var td1 = document.createElement('td'); td1.textContent = f.empresa;
         if (f.nit) { var sm = document.createElement('small'); sm.textContent = 'NIT ' + f.nit; td1.appendChild(document.createElement('br')); td1.appendChild(sm); }
         var td2 = document.createElement('td');
-        var code = document.createElement(f.tipo_canal === 'correo' ? 'span' : 'a');
+        var enlace = f.tipo_canal !== 'correo' && seguro(f.canal);
+        var code = document.createElement(enlace ? 'a' : 'span');
         code.className = 'canal'; code.textContent = f.canal;
-        if (f.tipo_canal !== 'correo') { code.href = f.canal; code.target = '_blank'; code.rel = 'noopener'; }
+        if (enlace) { code.href = enlace; code.target = '_blank'; code.rel = 'noopener'; }
         td2.appendChild(code);
         if (f.nota) { var p = document.createElement('small'); p.textContent = f.nota; td2.appendChild(document.createElement('br')); td2.appendChild(p); }
         var td3 = document.createElement('td');
-        var a = document.createElement('a'); a.href = f.fuente; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Su política';
-        td3.appendChild(a);
+        if (seguro(f.fuente)) {
+          var a = document.createElement('a'); a.href = seguro(f.fuente); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Su política';
+          td3.appendChild(a);
+        }
         var td4 = document.createElement('td'); td4.setAttribute('data-etq', 'Revisado el'); td4.textContent = f.revisado.split('-').reverse().join('/');
         [td1, td2, td3, td4].forEach(function (td) { tr.appendChild(td); });
         tb.appendChild(tr);
@@ -300,18 +310,27 @@
     var caja = $('#sugerencia');
     var f = D.buscar(directorio, texto('empresa'));
     if (!f || f.tipo_canal !== 'correo' || valor('tipo') === 'queja') { caja.hidden = true; sugerida = null; return; }
-    if (sugerida === f && !caja.hidden) return;
-    sugerida = f;
+    var clave = f.empresa + '|' + D.normal(texto('empresa'));
+    if (sugerida === clave && !caja.hidden) return;
+    sugerida = clave;
     caja.textContent = '';
     var p1 = document.createElement('p');
     p1.appendChild(document.createTextNode('Según la política de ' + f.empresa + ', el canal es '));
     var b = document.createElement('strong'); b.textContent = f.canal; p1.appendChild(b);
     p1.appendChild(document.createTextNode('. '));
-    var a = document.createElement('a'); a.href = f.fuente; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver la fuente';
-    p1.appendChild(a);
+    if (seguro(f.fuente)) {
+      var a = document.createElement('a'); a.href = seguro(f.fuente); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver la fuente';
+      p1.appendChild(a);
+    }
     p1.appendChild(document.createTextNode(' · revisado el ' + f.revisado.split('-').reverse().join('/') + '.'));
     var p2 = document.createElement('p'); p2.className = 'sugerencia__aviso';
     p2.textContent = 'Verifica en su política antes de enviar: las empresas cambian sus correos.';
+    var completo = D.normal(texto('empresa')) === D.normal(f.empresa);
+    var p3 = null;
+    if (!completo) {
+      p3 = document.createElement('p');
+      p3.textContent = 'Puede ser otra razón social del mismo grupo: confirma que es la empresa que te escribe o te llama.';
+    }
     var fila = document.createElement('div'); fila.className = 'sugerencia__acciones';
     var usar = document.createElement('button'); usar.type = 'button'; usar.className = 'boton boton--chico'; usar.textContent = 'Usar este correo';
     usar.addEventListener('click', function () {
@@ -323,7 +342,7 @@
     var mal = document.createElement('a'); mal.target = '_blank'; mal.rel = 'noopener'; mal.textContent = '¿Está mal? Corrígelo';
     mal.href = 'https://github.com/Estado-X/habeas-data-colombia/issues/new?template=agregar-empresa.yml&title=' + encodeURIComponent('Corregir: ' + f.empresa);
     fila.appendChild(usar); fila.appendChild(mal);
-    caja.appendChild(p1); caja.appendChild(p2); caja.appendChild(fila);
+    caja.appendChild(p1); if (p3) caja.appendChild(p3); caja.appendChild(p2); caja.appendChild(fila);
     caja.hidden = false;
   }
 

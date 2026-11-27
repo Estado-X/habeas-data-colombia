@@ -21,6 +21,7 @@
 </header>
 
 <main class="contenedor">
+  <noscript><p class="noscript">Esta página necesita JavaScript para armar la carta, el plazo y la queja. Si no puedes activarlo, el texto de las cartas está en el <a href="https://github.com/Estado-X/habeas-data-colombia">repositorio</a>.</p></noscript>
   <div class="armado">
     <div class="formulario">
       <section class="paso-bloque" aria-labelledby="t-que">
@@ -101,7 +102,7 @@
           </div>
           <div class="checks">
             <label class="check" data-solo-noresponden><input type="checkbox" id="avisaronDemora"> <span>Me avisaron que se iban a demorar (prórroga)</span></label>
-            <label class="check"><input type="checkbox" id="vigilada"> <span>Es un banco u otra entidad vigilada por la Superintendencia Financiera</span></label>
+            <label class="check" data-solo-cobranza><input type="checkbox" id="vigilada"> <span>Es un banco u otra entidad vigilada por la Superintendencia Financiera</span></label>
           </div>
         </div>
       </section>
@@ -112,7 +113,7 @@
           <div class="campo"><label for="nombre">Tu nombre completo</label><input type="text" id="nombre" autocomplete="name"></div>
           <div class="campo"><label for="tipoDoc">Documento</label>
             <select id="tipoDoc"><option>cédula de ciudadanía</option><option>cédula de extranjería</option><option>pasaporte</option><option>tarjeta de identidad</option><option>permiso por protección temporal</option></select></div>
-          <div class="campo"><label for="documento">Número de documento</label><input type="text" id="documento" inputmode="numeric" autocomplete="off"></div>
+          <div class="campo"><label for="documento">Número de documento</label><input type="text" id="documento" autocomplete="off"></div>
           <div class="campo"><label for="ciudad">Ciudad desde donde escribes</label><input type="text" id="ciudad" autocomplete="address-level2"></div>
           <div class="campo"><label for="correo">Tu correo, para que te respondan</label><input type="email" id="correo" autocomplete="email"></div>
           <div class="campo"><label for="direccion">Tu dirección (opcional)</label><input type="text" id="direccion" autocomplete="street-address"></div>
@@ -121,7 +122,7 @@
           <div class="campo"><label for="empresa">Nombre de la empresa</label><input type="text" id="empresa" autocomplete="off"></div>
           <div class="campo"><label for="nit">NIT de la empresa (opcional)</label><input type="text" id="nit"></div>
           <div class="campo campo--ancho" data-no-queja><label for="correoEmpresa">Correo de la empresa para datos personales</label><input type="email" id="correoEmpresa">
-            <div class="sugerencia" id="sugerencia" hidden aria-live="polite"></div>
+            <div class="sugerencia" id="sugerencia" hidden></div>
             <p class="campo__ayuda" id="ayuda-correo">Búscalo en su «política de tratamiento de datos» (casi siempre al pie de su página web), en el <a href="https://rnbd.sic.gov.co/sisi/consultaTitulares/consultas/" target="_blank" rel="noopener">Registro Nacional de Bases de Datos de la SIC</a> o en el <a href="#directorio">directorio abierto</a>.</p></div>
           <div class="campo campo--ancho" data-no-queja><label for="hechos">Cuenta qué pasó (opcional)</label><textarea id="hechos" rows="3" placeholder="Desde marzo me llaman todos los días del número 601 000 0000 para ofrecerme una tarjeta de crédito. Nunca les di mis datos."></textarea></div>
         </div>
@@ -140,9 +141,9 @@
           <p class="plazo__fecha" id="plazo-fecha" aria-live="polite"></p>
           <p class="plazo__sub"><span id="plazo-norma"></span> <span id="plazo-prorroga"></span></p>
         </div>
-        <p class="avance" id="avance" aria-live="polite"></p>
+        <p class="avance" id="avance"></p>
         <div class="donde" id="donde" hidden></div>
-        <pre id="carta" class="carta__texto" tabindex="0" aria-label="Tu carta"></pre>
+        <pre id="carta" class="carta__texto" tabindex="0" role="region" aria-label="Tu carta"></pre>
         <div class="acciones">
           <button type="button" class="boton" id="copiar">Copiar la carta</button>
           <a class="boton boton--claro" id="correo-btn" href="#">Abrir en mi correo</a>
