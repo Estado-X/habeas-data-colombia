@@ -1,0 +1,39 @@
+name: El plazo me da distinto
+description: La fecha límite o la fecha para quejarte no coincide con tu cuenta.
+title: "Plazo: [tipo de carta] enviada el [fecha]"
+labels: ["plazo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No pongas tus datos personales aquí: solo el tipo de carta y las fechas.
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: ¿Qué carta?
+      options: ["Consulta (10 días hábiles)", "Reclamo (15 días hábiles)", "Dejen de llamarme (publicidad)", "Queja ante la SIC o la Superintendencia Financiera"]
+    validations:
+      required: true
+  - type: input
+    id: envio
+    attributes:
+      label: Fecha de envío
+      placeholder: 2027-01-15
+    validations:
+      required: true
+  - type: input
+    id: pagina
+    attributes:
+      label: Fecha que da la página
+    validations:
+      required: true
+  - type: input
+    id: esperada
+    attributes:
+      label: Fecha que esperabas
+    validations:
+      required: true
+  - type: textarea
+    id: porque
+    attributes:
+      label: ¿Por qué? (un festivo, un día que no cuenta…)

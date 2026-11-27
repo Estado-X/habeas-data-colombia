@@ -1,0 +1,62 @@
+name: Agrega o corrige una empresa del directorio
+description: Suma el canal de datos personales de una empresa, o avisa que uno cambió.
+title: "Directorio: [nombre de la empresa]"
+labels: ["directorio"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por sumar. Solo entran **canales de empresas** (el correo o el formulario de datos personales que publica la propia empresa), nunca correos de personas.
+        El dato tiene que salir de la **política de tratamiento de datos de la empresa**, en su propia página. No sirven directorios de terceros ni foros.
+  - type: input
+    id: empresa
+    attributes:
+      label: Empresa (razón social, como aparece en la política)
+      placeholder: Ofertas S.A.S.
+    validations:
+      required: true
+  - type: input
+    id: nit
+    attributes:
+      label: NIT (si la política lo trae)
+  - type: dropdown
+    id: sector
+    attributes:
+      label: Sector
+      options: [telecomunicaciones, banco, cobranza, aseguradora, otro]
+    validations:
+      required: true
+  - type: input
+    id: canal
+    attributes:
+      label: Correo o enlace del formulario de datos personales
+      placeholder: datospersonales@empresa.com.co
+    validations:
+      required: true
+  - type: input
+    id: fuente
+    attributes:
+      label: Enlace a la política de tratamiento donde aparece
+      placeholder: https://www.empresa.com.co/politica-de-datos.pdf
+    validations:
+      required: true
+  - type: input
+    id: revisado
+    attributes:
+      label: Fecha en que lo revisaste
+      placeholder: 2027-01-15
+    validations:
+      required: true
+  - type: textarea
+    id: nota
+    attributes:
+      label: ¿Algo más? (si corriges un dato, cuál estaba mal)
+  - type: checkboxes
+    id: reglas
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: El canal es de la empresa, no de una persona.
+          required: true
+        - label: Lo leí en la política de la propia empresa, en su página.
+          required: true

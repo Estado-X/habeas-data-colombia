@@ -1,0 +1,32 @@
+name: La ley cambió
+description: Una norma, un plazo o un canal de la SIC o de la Superintendencia Financiera cambió.
+title: "Norma: [qué cambió]"
+labels: ["norma"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cuéntanos qué cambió y dónde lo leíste. Revisamos cada aviso contra la fuente oficial (Secretaría del Senado, Diario Oficial, la Corte Constitucional o la página de la Superintendencia).
+  - type: input
+    id: norma
+    attributes:
+      label: Norma o trámite
+      placeholder: Ley 1581 de 2012, art. 15 · formulario de quejas de la SIC
+    validations:
+      required: true
+  - type: textarea
+    id: cambio
+    attributes:
+      label: ¿Qué cambió?
+    validations:
+      required: true
+  - type: input
+    id: fuente
+    attributes:
+      label: Enlace a la fuente oficial
+    validations:
+      required: true
+  - type: input
+    id: fecha
+    attributes:
+      label: Fecha de la norma o del cambio
