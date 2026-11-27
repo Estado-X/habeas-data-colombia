@@ -31,6 +31,14 @@
     return out.join('\r\n');
   }
 
+  /* Hash corto (FNV-1a de 32 bits) para que el UID sea único por empresa. */
+  function hashCorto(s) {
+    var h = 0x811c9dc5;
+    s = String(s || '');
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+
   var QUE = { consulta: 'tu consulta', reclamo: 'tu reclamo' };
   var ARTICULO = { consulta: 'artículo 14', reclamo: 'artículo 15' };
 
@@ -47,15 +55,16 @@
     var quejaProrroga = P.sumarHabiles(conProrroga, 1);
     return [
       {
-        fecha: limite, clave: 'vence', alarma: '-PT15H',
+        fecha: limite, clave: 'vence-' + hashCorto(nombre.toLowerCase()), alarma: '-PT15H',
         titulo: 'Vence el plazo de ' + nombre + ' para responder ' + QUE[tipo],
         descripcion: 'Enviaste la carta el ' + P.corta(envio) + '. Según el ' + ARTICULO[tipo] + ' de la Ley 1581 de 2012, ' +
           nombre + ' tiene ' + t.dias + ' días hábiles para responder: hasta hoy, ' + P.corta(limite) + '.\n' +
           'Si te avisaron una demora, el plazo máximo es el ' + P.corta(conProrroga) + ' (' + t.prorroga + ' días hábiles más).\n' +
+          (tipo === 'consulta' ? 'La ley cuenta los 10 días «a partir de la fecha de recibo»: la empresa podría tomar como último día el hábil anterior.\n' : '') +
           'Hoy: revisa tu correo y guarda la respuesta, si llegó.'
       },
       {
-        fecha: queja, clave: 'queja', alarma: 'PT9H',
+        fecha: queja, clave: 'queja-' + hashCorto(nombre.toLowerCase()), alarma: 'PT9H',
         titulo: 'Si ' + nombre + ' no respondió, desde hoy puedes quejarte ante la SIC',
         descripcion: 'Si no te respondieron o la respuesta no resuelve lo que pediste, puedes presentar una queja ante la Superintendencia de Industria y Comercio (Ley 1581 de 2012, art. 16).\n' +
           'Si te avisaron una demora, espera hasta el ' + P.corta(quejaProrroga) + '.\n' +
@@ -79,7 +88,7 @@
     return { texto: L.map(doblar).join('\r\n') + '\r\n', eventos: (eventos || []).length };
   }
 
-  var api = { eventosDelPlazo: eventosDelPlazo, ics: ics, doblar: doblar, escapar: escapar };
+  var api = { eventosDelPlazo: eventosDelPlazo, ics: ics, doblar: doblar, escapar: escapar, hashCorto: hashCorto };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.Calendario = api;
 })(this);

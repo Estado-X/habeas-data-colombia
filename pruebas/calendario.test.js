@@ -54,3 +54,18 @@ test('doblar no parte una letra con tilde', () => {
   partes.forEach((p) => assert.ok(Buffer.byteLength(p, 'utf8') <= 75));
   assert.strictEqual(partes.map((p, i) => (i ? p.slice(1) : p)).join(''), larga);
 });
+
+test('dos cartas del mismo día a empresas distintas no se pisan en el calendario', () => {
+  const uids = (t) => t.replace(/\r\n /g, '').match(/^UID:.*$/gm);
+  const ua = uids(K.ics(K.eventosDelPlazo('reclamo', f(26, 11, 2026), 'Claro')).texto);
+  const ub = uids(K.ics(K.eventosDelPlazo('reclamo', f(26, 11, 2026), 'ETB')).texto);
+  assert.strictEqual(ua.length, 2);
+  ua.forEach((u) => assert.ok(!ub.includes(u), u));
+  // La misma empresa da el mismo UID: volver a importar actualiza, no duplica
+  assert.deepStrictEqual(uids(K.ics(K.eventosDelPlazo('reclamo', f(26, 11, 2026), 'claro')).texto), ua);
+});
+
+test('la consulta avisa cómo cuenta la ley el plazo', () => {
+  const e = K.eventosDelPlazo('consulta', f(24, 11, 2026), 'X');
+  assert.match(e[0].descripcion, /a partir de la fecha de recibo/);
+});
