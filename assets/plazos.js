@@ -1,5 +1,7 @@
 /* Días hábiles en Colombia: lunes a viernes sin festivos.
-   Festivos: Ley 51 de 1983 (los que se corren al lunes) y los de Semana Santa. */
+   Festivos: Ley 51 de 1983 (los que se corren al lunes), los de Semana Santa y,
+   desde 2026, el de Nuestra Señora del Rosario de Chiquinquirá (9 de julio, que se corre
+   al lunes: Ley 2578 de 2026, art. 6). */
 (function (raiz) {
   'use strict';
 
@@ -31,6 +33,7 @@
       masDias(p, -3), masDias(p, -2),
       alLunes(masDias(p, 39)), alLunes(masDias(p, 60)), alLunes(masDias(p, 68))
     ];
+    if (anio >= 2026) lista.push(alLunes(new Date(anio, 6, 9))); // Ley 2578 de 2026
     var s = {};
     lista.forEach(function (f) { s[clave(f)] = true; });
     cache[anio] = s;

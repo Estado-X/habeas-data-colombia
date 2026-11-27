@@ -6,8 +6,9 @@ const C = require('../assets/cartas.js');
 
 const f = (d, m, a) => new Date(a, m - 1, d);
 
-test('festivos de Colombia en 2026 (calendario oficial)', () => {
-  const esperados = ['1/1', '12/1', '23/3', '2/4', '3/4', '1/5', '18/5', '8/6', '15/6', '29/6', '20/7', '7/8', '17/8', '12/10', '2/11', '16/11', '8/12', '25/12'];
+test('festivos de Colombia en 2026 (calendario oficial y Ley 2578 de 2026)', () => {
+  // 13/7: Virgen de Chiquinquirá (jue 9 jul → lun 13 jul), festivo desde la Ley 2578 de 2026
+  const esperados = ['1/1', '12/1', '23/3', '2/4', '3/4', '1/5', '18/5', '8/6', '15/6', '29/6', '13/7', '20/7', '7/8', '17/8', '12/10', '2/11', '16/11', '8/12', '25/12'];
   const s = P.festivos(2026);
   const lista = Object.keys(s).map((k) => { const [, m, d] = k.split('-'); return d + '/' + m; });
   assert.deepStrictEqual(lista.sort(), esperados.slice().sort());
@@ -16,6 +17,18 @@ test('festivos de Colombia en 2026 (calendario oficial)', () => {
 test('Pascua en años conocidos', () => {
   assert.strictEqual(P.corta(P.pascua(2026)), '05/04/2026');
   assert.strictEqual(P.corta(P.pascua(2027)), '28/03/2027');
+});
+
+test('los 19 festivos de 2027', () => {
+  // Ley 51 de 1983, Semana Santa (Pascua el 28 mar 2027) y Ley 2578 de 2026
+  const esperados = ['1/1', '11/1', '22/3', '25/3', '26/3', '1/5', '10/5', '31/5', '7/6', '5/7', '12/7', '20/7', '7/8', '16/8', '18/10', '1/11', '15/11', '8/12', '25/12'];
+  const lista = Object.keys(P.festivos(2027)).map((k) => { const [, m, d] = k.split('-'); return d + '/' + m; });
+  assert.deepStrictEqual(lista.sort(), esperados.slice().sort());
+});
+
+test('antes de 2026 no existía el festivo de Chiquinquirá', () => {
+  assert.strictEqual(P.esHabil(f(14, 7, 2025)), true); // lun 14 jul 2025: hábil
+  assert.strictEqual(P.esHabil(f(13, 7, 2026)), false); // lun 13 jul 2026: festivo
 });
 
 test('festivos de 2027 que se mueven al lunes', () => {
