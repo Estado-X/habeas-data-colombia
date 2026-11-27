@@ -1,0 +1,110 @@
+# Abre la versión 2 de la carta de hábeas data: une la rama v2 en main una sola vez.
+#
+# Cuándo: tres intentos, hora de Bogotá (UTC−5):
+#   jue 14 ene 2027, 11:17 p. m.  ·  vie 15 ene, 2:17 a. m.  ·  vie 15 ene, 5:17 a. m.
+# El post sale el vie 15 ene 2027 a las 3:00 p. m.
+#
+# Seguros:
+#   - Fecha: solo une entre el jue 14 ene a las 11:00 p. m. y el vie 15 ene a las 3:00 p. m.
+#     (hora del post). GitHub corre las tareas programadas entre 6 y 14 horas tarde, por eso
+#     la ventana llega hasta el post. El reloj de GitHub no sabe de años: fuera de la ventana
+#     no une nada.
+#   - Si ya pasó la ventana y la V2 no está en main, termina en rojo (para que llegue el
+#     correo de fallo). Una corrida manual fuera de la ventana también queda en rojo, salvo
+#     que se marque la casilla «forzar».
+#   - Si v2 ya está en main, no vuelve a unir.
+#   - Unión normal (git merge --no-ff), nunca forzada. Si hay choque, falla en rojo y no toca main.
+#   - Al final comprueba que la página en vivo diga <meta name="version" content="2">
+#     (espera hasta 10 minutos) y, si todo salió bien, se apaga.
+# Respaldo manual: pestaña Actions → «abrir-v2» → Run workflow.
+# Solo usa acciones de GitHub. No borra la rama v2. No abre, cierra ni comenta issues.
+name: abrir-v2
+
+on:
+  schedule:
+    - cron: "17 4 15 1 *"    # jue 14 ene, 11:17 p. m. Bogotá
+    - cron: "17 7 15 1 *"    # vie 15 ene, 2:17 a. m. Bogotá
+    - cron: "17 10 15 1 *"   # vie 15 ene, 5:17 a. m. Bogotá
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Unir aunque sea fuera de la ventana (solo si Juan o la sesión principal lo decidieron)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # unir y subir a main
+  actions: write    # apagar este flujo al terminar
+
+concurrency:
+  group: abrir-v2
+  cancel-in-progress: false
+
+jobs:
+  unir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PAGINA: https://estado-x.github.io/habeas-data-colombia/
+      INICIO: "2027-01-14T23:00:00-05:00"   # jue 14 ene 2027, 11:00 p. m. Bogotá
+      FIN: "2027-01-15T15:00:00-05:00"      # vie 15 ene 2027, 3:00 p. m. Bogotá (hora del post)
+    steps:
+      - name: Traer main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Unir v2 en main
+        id: unir
+        env:
+          FORZAR: ${{ github.event_name == 'workflow_dispatch' && inputs.forzar }}
+        run: |
+          ahora=$(date -u +%s)
+          inicio=$(date -u -d "$INICIO" +%s)
+          fin=$(date -u -d "$FIN" +%s)
+          echo "Ahora en Bogotá: $(TZ=America/Bogota date '+%Y-%m-%d %H:%M') · evento: $GITHUB_EVENT_NAME"
+          git fetch origin v2:refs/remotes/origin/v2
+          if git merge-base --is-ancestor origin/v2 HEAD; then
+            echo "::notice::La versión 2 ya está en main. No se une de nuevo."
+            echo "estado=ya" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$ahora" -ge "$inicio" ] && [ "$ahora" -le "$fin" ]; then
+            echo "Dentro de la ventana de la V2."
+          elif [ "$FORZAR" = "true" ]; then
+            echo "::warning::Fuera de la ventana, pero se marcó «forzar» en la corrida manual."
+          elif [ "$ahora" -gt "$fin" ]; then
+            echo "::error::Ya pasó la ventana (vie 15 ene, 3:00 p. m.) y la versión 2 no está en main. Revisa y córrelo a mano con «forzar»."
+            exit 1
+          else
+            echo "::error::Todavía no empieza la ventana (jue 14 ene, 11:00 p. m.). No se une nada; para unir antes, marca «forzar»."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-ff origin/v2 -m "Versión 2" -m "Unión programada de la rama v2 (abrir-v2.yml)."; then
+            git merge --abort || true
+            echo "::error::La rama v2 choca con main. No se tocó main: hay que revisarlo a mano."
+            exit 1
+          fi
+          git push origin HEAD:main
+          echo "estado=unida" >> "$GITHUB_OUTPUT"
+
+      - name: Comprobar la página en vivo
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsSL -H "Cache-Control: no-cache" "${PAGINA}?v2=$(date +%s)" | grep -q '<meta name="version" content="2">'; then
+              echo "La página en vivo ya muestra la versión 2."
+              exit 0
+            fi
+            echo "Intento $i de 20: todavía no. Espero 30 segundos."
+            sleep 30
+          done
+          echo "::error::A los 10 minutos la página no muestra la versión 2. Revisa Settings › Pages y la pestaña Actions."
+          exit 1
+
+      - name: Apagarse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable abrir-v2.yml --repo "$GITHUB_REPOSITORY"
