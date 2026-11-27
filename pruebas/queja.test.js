@@ -50,7 +50,7 @@ test('respuesta mala: se puede quejar ya y anexa la respuesta', () => {
 test('cobranza de un banco: va a la Superintendencia Financiera', () => {
   const r = Q.generar({ carta: 'cobranza', fechaEnvio: f(2, 11, 2026), paso: 'siguen', vigilada: true }, d, 'x', f(3, 11, 2026));
   assert.strictEqual(r.destino, 'sfc');
-  assert.match(r.texto, /Superintendencia Financiera de Colombia\nDelegatura para el Consumidor Financiero/);
+  assert.match(r.texto, /Superintendencia Financiera de Colombia\nDelegatura para Consumidor Financiero/);
   assert.match(r.texto, /Ley 2300 de 2023/);
   assert.doesNotMatch(r.texto, /artículo 16 de la Ley 1581/);
   assert.strictEqual(r.listo, true);
@@ -68,4 +68,19 @@ test('sin datos, deja corchetes en lugar de inventar', () => {
   assert.match(r.texto, /\[Nombre de la empresa\]/);
   assert.match(r.texto, /\[fecha en que enviaste la carta\]/);
   assert.match(r.texto, /\[Cuenta cuándo/);
+});
+
+test('respuesta mala sin fecha de envío: no mete el párrafo de cobranza', () => {
+  const r = Q.generar({ carta: 'borrar', paso: 'malrespuesta', detalle: 'no borraron nada' }, d, 'x');
+  assert.doesNotMatch(r.texto, /Ley 2300/);
+  assert.doesNotMatch(r.texto, /días hábiles para responder/);
+  assert.match(r.texto, /respondió, pero la respuesta no resuelve lo que pedí: no borraron nada/);
+  assert.match(r.texto, /artículo 16 de la Ley 1581/);
+});
+
+test('consulta: no se puede radicar el mismo día en que vence el plazo', () => {
+  // Envío mar 24 nov 2026: vence el mié 9 dic; desde el jue 10 dic
+  const q = { carta: 'consulta', fechaEnvio: f(24, 11, 2026), paso: 'noresponden' };
+  assert.strictEqual(Q.generar(q, d, 'x', f(9, 12, 2026)).listo, false);
+  assert.strictEqual(Q.generar(q, d, 'x', f(10, 12, 2026)).listo, true);
 });

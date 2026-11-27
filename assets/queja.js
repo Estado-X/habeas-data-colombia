@@ -35,7 +35,7 @@
 
   var DESTINOS = {
     sic: { nombre: 'Superintendencia de Industria y Comercio', area: 'Delegatura para la Protección de Datos Personales', corto: 'la SIC' },
-    sfc: { nombre: 'Superintendencia Financiera de Colombia', area: 'Delegatura para el Consumidor Financiero', corto: 'la Superintendencia Financiera' }
+    sfc: { nombre: 'Superintendencia Financiera de Colombia', area: 'Delegatura para Consumidor Financiero', corto: 'la Superintendencia Financiera' }
   };
 
   /* A dónde va: hábeas data (Ley 1581) ante la SIC. Cobranza (Ley 2300): ante la SFC si
@@ -78,9 +78,10 @@
 
     var hechos = [];
     hechos.push('El ' + envio + ' le envié a ' + empresa + ' ' + c.pedi + (d.correoEmpresa ? ', al correo ' + d.correoEmpresa.trim() : '') + '. Adjunto copia de la carta y la prueba del envío.');
-    if (f.limite) {
-      hechos.push('Según el artículo ' + f.articulo + ' de la Ley 1581 de 2012, tenían ' + f.dias + ' días hábiles para responder, es decir, hasta el ' + P.larga(f.limite) +
+    if (c.plazo) {
+      if (f.limite) hechos.push('Según el artículo ' + f.articulo + ' de la Ley 1581 de 2012, tenían ' + f.dias + ' días hábiles para responder, es decir, hasta el ' + P.larga(f.limite) +
         (q.avisaronDemora ? '. Me avisaron una demora, y la prórroga máxima de ' + f.prorroga + ' días hábiles venció el ' + P.larga(f.conProrroga) : '') + '.');
+      // Sin fecha de envío, este hecho se omite.
     } else {
       hechos.push('Desde que recibieron mi carta, solo podían contactarme por los canales que autoricé, una vez al día como máximo y en los horarios de la ley, sin contactar a mis referencias (artículos 2, 3 y 4 de la Ley 2300 de 2023).');
     }
